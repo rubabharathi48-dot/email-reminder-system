@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email Reminder System</title>
+  <style>
+    /* ===== CSS STYLE ===== */
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f2f5f9;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    h1 {
+      color: #2b6cb0;
+      margin-top: 30px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 500px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    input, textarea {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: #2b6cb0;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #1e4e8c;
+    }
+
+    .reminder-list {
+      width: 90%;
+      max-width: 500px;
+      background: #fff;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .reminder-item {
+      background: #f7fafc;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      border-left: 5px solid #2b6cb0;
+    }
+
+    .reminder-item strong {
+      color: #2b6cb0;
+    }
+
+    .delete-btn {
+      background: #e53e3e;
+      color: white;
+      border: none;
+      padding: 5px 8px;
+      border-radius: 5px;
+      float: right;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .delete-btn:hover {
+      background: #c53030;
+    }
+  </style>
+</head>
+<body>
+  <h1>📧 Email Reminder System</h1>
+
+  <div class="container">
+    <form id="reminderForm">
+      <input type="email" id="email" placeholder="Recipient Email" required />
+      <input type="text" id="subject" placeholder="Subject" required />
+      <textarea id="message" placeholder="Message" rows="3" required></textarea>
+      <input type="datetime-local" id="datetime" required />
+      <button type="submit">Add Reminder</button>
+    </form>
+  </div>
+
+  <div class="reminder-list">
+    <h2>Upcoming Reminders</h2>
+    <div id="reminders"></div>
+  </div>
+
+  <script>
+    // ===== JAVASCRIPT LOGIC =====
+    const form = document.getElementById("reminderForm");
+    const remindersDiv = document.getElementById("reminders");
+
+    // Load reminders from localStorage
+    let reminders = JSON.parse(localStorage.getItem("reminders")) || [];
+
+    function saveReminders() {
+      localStorage.setItem("reminders", JSON.stringify(reminders));
+    }
+
+    function displayReminders() {
+      remindersDiv.innerHTML = "";
+      if (reminders.length === 0) {
+        remindersDiv.innerHTML = "<p>No reminders yet.</p>";
+        return;
+      }
+
+      reminders.forEach((r, index) => {
+        const div = document.createElement("div");
+        div.className = "reminder-item";
+        div.innerHTML = `
+          <strong>Email:</strong> ${r.email}<br>
+          <strong>Subject:</strong> ${r.subject}<br>
+          <strong>Message:</strong> ${r.message}<br>
+          <strong>Date/Time:</strong> ${r.datetime}
+          <button class="delete-btn" onclick="deleteReminder(${index})">Delete</button>
+        `;
+        remindersDiv.appendChild(div);
+      });
+    }
+
+    function deleteReminder(index) {
+      reminders.splice(index, 1);
+      saveReminders();
+      displayReminders();
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const newReminder = {
+        email: document.getElementById("email").value,
+        subject: document.getElementById("subject").value,
+        message: document.getElementById("message").value,
+        datetime: document.getElementById("datetime").value,
+      };
+
+      reminders.push(newReminder);
+      saveReminders();
+      displayReminders();
+      form.reset();
+    });
+
+    // Initial load
+    displayReminders();
+  </script>
+</body>
+</html>
